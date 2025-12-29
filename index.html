@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>HÓA ĐƠN POS 80MM</title>
+
+<style>
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+
+  body {
+    width: 80mm;
+    margin: 0;
+    padding: 0;
+    font-family: monospace;
+    font-size: 14px;
+  }
+
+  .receipt {
+    width: 100%;
+    padding: 2mm;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .cut {
+    page-break-after: always;
+  }
+}
+
+/* Giao diện xem trước */
+body {
+  background: #f2f2f2;
+  padding: 15px;
+  font-family: monospace;
+}
+
+.receipt {
+  background: #fff;
+  max-width: 80mm;
+  margin: auto;
+  padding: 10px;
+  box-shadow: 0 0 8px rgba(0,0,0,.15);
+}
+
+.center { text-align: center; }
+.right { text-align: right; }
+.bold { font-weight: bold; }
+
+hr {
+  border: none;
+  border-top: 1px dashed #000;
+  margin: 6px 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+td {
+  padding: 2px 0;
+}
+
+.btn {
+  width: 100%;
+  padding: 14px;
+  background: #28a745;
+  color: #fff;
+  border: none;
+  font-size: 16px;
+  border-radius: 6px;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px 0;
+  gap: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- CONTROLS -->
+<div class="no-print">
+  <button class="btn" onclick="printBill()">🖨 IN HÓA ĐƠN</button>
+
+  <div class="checkbox">
+    <input type="checkbox" id="doublePrint" style="width:18px;height:18px;">
+    <label for="doublePrint">In 2 liên</label>
+  </div>
+</div>
+
+<!-- ===== HÓA ĐƠN ===== -->
+<div id="bill" class="receipt">
+  <div class="center bold">SIÊU THỊ HACHIHI</div>
+  <div class="center">396 Nguyễn Kiệm - Đức Nhuận</div>
+  <div class="center">Hotline: 093 384 2126</div>
+
+  <hr>
+  
+  <table>
+    <tr>
+	<td>Ngày: 30/12/2025</td>
+  <td>Mã: HD20251230</td>
+</tr> </table>
+  <hr>
+
+  <table>
+    <tr>
+      <td>OC AIO G33</td>
+      <td class="right">1</td>
+      <td class="right">8.990.000</td>
+    </tr>
+    <tr>
+      <td>Camera Hikvision</td>
+      <td class="right">2</td>
+      <td class="right">4.325.000</td>
+    </tr>
+  </table>
+
+  <hr>
+
+  <div class="bold right">TỔNG: 17.640.000đ</div>
+
+  <hr>
+
+  <div class="center">
+    Cảm ơn quý khách!<br>
+    Hẹn gặp lại ❤️
+  </div>
+</div>
+
+<div class="cut"></div>
+
+<script>
+function printBill() {
+  const isDouble = document.getElementById("doublePrint").checked;
+
+  // In liên 1
+  window.print();
+
+  // Nếu chọn in 2 liên
+  if (isDouble) {
+    setTimeout(() => {
+      window.print();
+    }, 800);
+  }
+}
+</script>
+
+</body>
+</html>
