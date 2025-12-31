@@ -1,163 +1,184 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hachihi POS - Default K80</title>
+    <style id="main-print-style">
+        /* --- 1. THIẾT LẬP MẶC ĐỊNH (MỞ APP LÀ CHUẨN K80 NGAY) --- */
+        @media print {
+            @page { 
+                size: 80mm auto; 
+                margin: 0; 
+            }
+            body { 
+                background: none; 
+                padding: 0; 
+                margin: 0; 
+                display: flex; 
+                justify-content: center;
+            }
+            .receipt { 
+                width: 100% !important; 
+                margin: 0 !important; 
+                box-shadow: none !important; 
+                padding: 2mm !important;
+                page-break-after: always; 
+            }
+            .no-print { display: none !important; }
+        }
 
-<title>HÓA ĐƠN POS 80MM</title>
+        /* --- 2. GIAO DIỆN TRÊN MÀN HÌNH --- */
+        body { font-family: 'Arial', sans-serif; background: #f0f2f5; margin: 0; padding: 20px; }
+        .app-container { max-width: 500px; margin: 0 auto; }
+        
+        .header-actions { display: flex; gap: 10px; margin-bottom: 20px; }
+        .btn { 
+            flex: 1; padding: 15px; border: none; border-radius: 10px; 
+            font-weight: bold; cursor: pointer; font-size: 15px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-print { background: #28a745; color: white; }
+        .btn-settings { background: #6c757d; color: white; }
+        .btn:active { transform: scale(0.98); }
 
-<style>
-@media print {
-  @page {
-    size: 80mm auto;
-    margin: 0;
-  }
+        .settings-box {
+            display: none; background: white; padding: 20px; border-radius: 12px;
+            margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+        .row label { font-size: 14px; font-weight: bold; }
+        input, select { padding: 8px; border: 1px solid #ddd; border-radius: 5px; }
 
-  body {
-    width: 80mm;
-    margin: 0;
-    padding: 0;
-    font-family: monospace;
-    font-size: 14px;
-  }
-
-  .receipt {
-    width: 100%;
-    padding: 2mm;
-  }
-
-  .no-print {
-    display: none !important;
-  }
-
-  .cut {
-    page-break-after: always;
-  }
-}
-
-/* Giao diện xem trước */
-body {
-  background: #f2f2f2;
-  padding: 15px;
-  font-family: monospace;
-}
-
-.receipt {
-  background: #fff;
-  max-width: 80mm;
-  margin: auto;
-  padding: 10px;
-  box-shadow: 0 0 8px rgba(0,0,0,.15);
-}
-
-.center { text-align: center; }
-.right { text-align: right; }
-.bold { font-weight: bold; }
-
-hr {
-  border: none;
-  border-top: 1px dashed #000;
-  margin: 6px 0;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-td {
-  padding: 2px 0;
-}
-
-.btn {
-  width: 100%;
-  padding: 14px;
-  background: #28a745;
-  color: #fff;
-  border: none;
-  font-size: 16px;
-  border-radius: 6px;
-}
-
-.checkbox {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 10px 0;
-  gap: 8px;
-}
-</style>
+        /* Thiết kế hóa đơn */
+        .receipt { 
+            background: white; width: 80mm; margin: 0 auto; padding: 5mm;
+            font-family: 'Courier New', Courier, monospace;
+            box-sizing: border-box; box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            color: #000;
+        }
+        .center { text-align: center; }
+        .bold { font-weight: bold; font-size: 1.1em; }
+        .dashed-line { border-bottom: 1px dashed #000; margin: 10px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9em; }
+        th { border-bottom: 1px solid #000; padding-bottom: 5px; }
+        td { padding: 4px 0; vertical-align: top; }
+        .right { text-align: right; }
+    </style>
 </head>
-
 <body>
 
-<!-- CONTROLS -->
-<div class="no-print">
-  <button class="btn" onclick="printBill()">🖨 IN HÓA ĐƠN</button>
+<div class="app-container">
+    <div class="header-actions no-print">
+        <button class="btn btn-print" onclick="window.print()">🖨️ IN THỬ NGAY</button>
+        <button class="btn btn-settings" onclick="toggleSettings()">⚙️ CÀI ĐẶT</button>
+    </div>
 
-  <div class="checkbox">
-    <input type="checkbox" id="doublePrint" style="width:18px;height:18px;">
-    <label for="doublePrint">In 2 liên</label>
-  </div>
+    <div class="settings-box no-print" id="settingsBox">
+        <h3 style="margin-top:0">⚙️ Tùy chỉnh máy in</h3>
+        <div class="row">
+            <label>Khổ giấy:</label>
+            <select id="pSize" onchange="applyCustomSettings()">
+                <option value="80mm">K80 (80mm)</option>
+                <option value="58mm">K58 (58mm)</option>
+            </select>
+        </div>
+        <div class="row">
+            <label>Lề nội dung (mm):</label>
+            <input type="number" id="pPadding" value="2" min="0" onchange="applyCustomSettings()">
+        </div>
+        <div class="row">
+            <label>Tự động cắt giấy:</label>
+            <input type="checkbox" id="autoCut" checked style="width: 20px; height: 20px;">
+        </div>
+    </div>
+
+    <div class="receipt" id="receipt">
+        <div class="center">
+            <div class="bold">SIÊU THỊ HACHIHI.VN</div>
+            <div style="font-size: 0.85em;">396-398 Nguyễn Kiệm, Phú Nhuận, HCM</div>
+        </div>
+
+        <div class="dashed-line"></div>
+        <div class="center bold">HÓA ĐƠN BÁN LẺ</div>
+        <div style="font-size: 0.85em; margin-top: 5px;">Ngày: 31/12/2025 | Số: 000001</div>
+        <div class="dashed-line"></div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="text-align: left; width: 50%;">Tên hàng</th>
+                    <th class="right">SL</th>
+                    <th class="right">T.Tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>OC AIO Viamei G33</td>
+                    <td class="right">1</td>
+                    <td class="right">8.990k</td>
+                </tr>
+                <tr>
+                    <td>Máy chấm công Hikvision SH-K1T9321MFWX</td>
+                    <td class="right">2</td>
+                    <td class="right">4.325k</td>
+                </tr>
+                <tr>
+                    <td>Phần mềm Windows Server</td>
+                    <td class="right">1</td>
+                    <td class="right">19.015k</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="dashed-line"></div>
+        <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1em;">
+            <span>TỔNG CỘNG:</span>
+            <span>32.330.000đ</span>
+        </div>
+        <div class="dashed-line"></div>
+
+        <div class="center" style="margin-top: 15px; font-size: 0.9em;">
+            Cảm ơn quý khách!<br>
+            Hẹn gặp lại ❤️
+        </div>
+    </div>
 </div>
-
-<!-- ===== HÓA ĐƠN ===== -->
-<div id="bill" class="receipt">
-  <div class="center bold">SIÊU THỊ HACHIHI</div>
-  <div class="center">396 Nguyễn Kiệm - Đức Nhuận</div>
-  <div class="center">Hotline: 093 384 2126</div>
-
-  <hr>
-  
-  <table>
-    <tr>
-	<td>Ngày: 30/12/2025</td>
-  <td>Mã: HD20251230</td>
-</tr> </table>
-  <hr>
-
-  <table>
-    <tr>
-      <td>OC AIO G33</td>
-      <td class="right">1</td>
-      <td class="right">8.990.000</td>
-    </tr>
-    <tr>
-      <td>Camera Hikvision</td>
-      <td class="right">2</td>
-      <td class="right">4.325.000</td>
-    </tr>
-  </table>
-
-  <hr>
-
-  <div class="bold right">TỔNG: 17.640.000đ</div>
-
-  <hr>
-
-  <div class="center">
-    Cảm ơn quý khách!<br>
-    Hẹn gặp lại ❤️
-  </div>
-</div>
-
-<div class="cut"></div>
 
 <script>
-function printBill() {
-  const isDouble = document.getElementById("doublePrint").checked;
+    function toggleSettings() {
+        const box = document.getElementById('settingsBox');
+        box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    }
 
-  // In liên 1
-  window.print();
+    function applyCustomSettings() {
+        const size = document.getElementById('pSize').value;
+        const padding = document.getElementById('pPadding').value;
+        const receipt = document.getElementById('receipt');
+        
+        // Cập nhật hiển thị trên màn hình
+        receipt.style.width = size;
 
-  // Nếu chọn in 2 liên
-  if (isDouble) {
-    setTimeout(() => {
-      window.print();
-    }, 800);
-  }
-}
+        // Cập nhật cấu hình khi in
+        let styleTag = document.getElementById('custom-style-tag');
+        if (styleTag) styleTag.remove();
+
+        const customCSS = `
+            @media print {
+                @page { size: ${size} auto; margin: 0; }
+                .receipt { 
+                    width: ${size} !important; 
+                    padding: ${padding}mm !important;
+                }
+            }
+        `;
+        
+        const newStyle = document.createElement('style');
+        newStyle.id = 'custom-style-tag';
+        newStyle.innerText = customCSS;
+        document.head.appendChild(newStyle);
+    }
 </script>
 
 </body>
